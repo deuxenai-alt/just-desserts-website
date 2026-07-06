@@ -1,0 +1,44 @@
+{
+  "name": "Just Desserts Crayford",
+  "version": 2,
+  "buildCommand": "echo 'No build needed - static files only'",
+  "outputDirectory": ".",
+  "public": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/order",
+      "destination": "/order.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/checkout.html"
+    },
+    {
+      "source": "/tracking",
+      "destination": "/order-tracking.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/admin-dashboard.html"
+    },
+    {
+      "source": "/reports",
+      "destination": "/reports.html"
+    }
+  ]
+}

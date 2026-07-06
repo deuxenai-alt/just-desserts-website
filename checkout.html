@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Just Desserts Crayford</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .checkout-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #ff6b35;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .delivery-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .delivery-info p {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .delivery-info .info-label {
+            font-weight: 600;
+            color: #ff6b35;
+        }
+
+        .postcode-check {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .check-btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .check-btn:hover {
+            background: #e55a24;
+        }
+
+        .check-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .check-result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .check-result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .order-summary {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item.total {
+            border-bottom: 2px solid #ff6b35;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6b35;
+            padding-top: 12px;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .card-element {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .payment-method.active {
+            border-color: #ff6b35;
+            background: #fff3e0;
+        }
+
+        .payment-method:hover {
+            border-color: #ff6b35;
+        }
+
+        .payment-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pay-btn:hover:not(:disabled) {
+            background: #e55a24;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .pay-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #ff6b35;
+            border: 2px solid #ff6b35;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #fff3e0;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #ff6b35;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #2196F3;
+            margin-bottom: 20px;
+        }
+
+        .info-box strong {
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍰 Just Desserts Crayford - Checkout</h1>
+            <p>Complete your order securely</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="checkout-container">
+            <!-- Left Column: Customer Details & Payment -->
+            <div>
+                <button class="back-btn" onclick="window.history.back()">← Back to Menu</button>
+
+                <!-- Delivery/Collection Mode -->
+                <div id="modeDisplay"></div>
+
+                <!-- Customer Details Section -->
+                <div class="checkout-section">
+                    <h2 class="section-title">👤 Customer Details</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" placeholder="john@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" placeholder="01322 123456" required>
+                    </div>
+                </div>
+
+                <!-- Delivery Address Section -->
+                <div class="checkout-section" id="deliverySection" style="display: none;">
+                    <h2 class="section-title">📍 Delivery Address</h2>
+
+                    <div class="info-box">
+                        <strong>Delivery Info:</strong> We deliver within <strong>5 miles</strong> of Crayford (DA1).
+                        Enter your postcode to check if you're in our delivery area.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postcode">Postcode *</label>
+                        <div class="postcode-check">
+                            <input type="text" id="postcode" placeholder="e.g., DA1 4EF" style="flex: 1;">
+                            <button class="check-btn" onclick="checkDeliveryArea()">Check Area</button>
+                        </div>
+                        <div class="check-result" id="postcodeResult"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Delivery Address *</label>
+                        <input type="text" id="address" placeholder="Street address" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" placeholder="Crayford" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="county">County *</label>
+                            <input type="text" id="county" placeholder="Kent" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instructions">Delivery Instructions (Optional)</label>
+                        <textarea id="instructions" placeholder="E.g., Ring doorbell twice, leave with neighbor, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="checkout-section">
+                    <h2 class="section-title">💳 Payment Method</h2>
+
+                    <div class="payment-methods">
+                        <div class="payment-method active" onclick="selectPaymentMethod('card', this)">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-name">Card</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('apple', this)">
+                            <div class="payment-icon">🍎</div>
+                            <div class="payment-name">Apple Pay</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('google', this)">
+                            <div class="payment-icon">🔵</div>
+                            <div class="payment-name">Google Pay</div>
+                        </div>
+                    </div>
+
+                    <div id="cardElement" class="card-element"></div>
+                    <div id="cardError" style="color: #fa755a; margin-top: 10px;"></div>
+
+                    <button class="pay-btn" id="payBtn" onclick="processPayment()" style="margin-top: 20px;">
+                        Pay <span id="payAmount">£0.00</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary -->
+            <div class="checkout-section">
+                <h2 class="section-title">📋 Order Summary</h2>
+
+                <div id="orderItems"></div>
+
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span>Subtotal:</span>
+                        <span id="subtotalAmount">£0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Delivery Fee:</span>
+                        <span id="deliveryFeeAmount">£0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Service Fee (2%):</span>
+                        <span id="serviceFeeAmount">£0.00</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>Total to Pay:</span>
+                        <span id="totalAmount">£0.00</span>
+                    </div>
+                </div>
+
+                <div class="delivery-info">
+                    <p><span class="info-label">📍 Delivery To:</span></p>
+                    <p id="deliveryTo">Crayford, Kent DA1</p>
+
+                    <p style="margin-top: 15px;"><span class="info-label">⏱️ Est. Delivery:</span></p>
+                    <p>30-45 minutes from order</p>
+
+                    <p style="margin-top: 15px;"><span class="info-label">📞 Contact:</span></p>
+                    <p>01322 837820<br>hello@justdessertscrayford.co.uk</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stripe, cardElement, cart, orderMode;
+
+        // Initialize
+        function init() {
+            cart = JSON.parse(localStorage.getItem('dessert_cart')) || {};
+            orderMode = localStorage.getItem('orderMode') || 'delivery';
+
+            // Initialize Stripe
+            stripe = Stripe('pk_test_51234567890abcdefghijklmnop'); // Test key
+            const elements = stripe.elements();
+            cardElement = elements.create('card');
+            cardElement.mount('#cardElement');
+            cardElement.addEventListener('change', displayCardError);
+
+            displayMode();
+            renderOrderSummary();
+            updateTotals();
+
+            // Auto-fill known postcode
+            document.getElementById('postcode').value = 'DA1 4EF'; // Crayford
+        }
+
+        function displayMode() {
+            const mode = orderMode === 'delivery' ? '🚚 Delivery' : '🛍️ Collection';
+            const modeHtml = `<div class="mode-badge">${mode}</div>`;
+            document.getElementById('modeDisplay').innerHTML = modeHtml;
+
+            const deliverySection = document.getElementById('deliverySection');
+            if (orderMode === 'delivery') {
+                deliverySection.style.display = 'block';
+            } else {
+                deliverySection.style.display = 'none';
+            }
+        }
+
+        function renderOrderSummary() {
+            const container = document.getElementById('orderItems');
+            let html = '';
+
+            Object.entries(cart).forEach(([id, item]) => {
+                const itemTotal = item.price * item.qty;
+                html += `
+                    <div class="summary-item">
+                        <div>
+                            <div>${item.name}</div>
+                            <div class="item-details">Qty: ${item.qty} × £${item.price.toFixed(2)}</div>
+                            ${item.customizations ? `<div class="item-details">✓ ${item.customizations.join(', ')}</div>` : ''}
+                        </div>
+                        <div>£${itemTotal.toFixed(2)}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateTotals() {
+            const subtotal = Object.values(cart).reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const deliveryFee = orderMode === 'delivery' && subtotal >= 10 ? 2.50 : 0;
+            const serviceFee = subtotal * 0.02; // 2% service fee
+            const total = subtotal + deliveryFee + serviceFee;
+
+            document.getElementById('subtotalAmount').innerText = '£' + subtotal.toFixed(2);
+            document.getElementById('deliveryFeeAmount').innerText = '£' + deliveryFee.toFixed(2);
+            document.getElementById('serviceFeeAmount').innerText = '£' + serviceFee.toFixed(2);
+            document.getElementById('totalAmount').innerText = '£' + total.toFixed(2);
+            document.getElementById('payAmount').innerText = '£' + total.toFixed(2);
+        }
+
+        function checkDeliveryArea() {
+            const postcode = document.getElementById('postcode').value.trim().toUpperCase();
+            const result = document.getElementById('postcodeResult');
+
+            if (!postcode) {
+                result.className = 'check-result error';
+                result.innerText = '❌ Please enter a postcode';
+                return;
+            }
+
+            // Simulate postcode validation (5 miles radius around DA1)
+            const validPostcodes = ['DA1', 'DA2', 'DA8', 'SE18', 'SE9', 'SE10'];
+            const prefix = postcode.split(/\s/)[0];
+
+            if (validPostcodes.some(pc => prefix.includes(pc))) {
+                result.className = 'check-result success';
+                result.innerText = '✓ You\'re in our delivery area! Delivery fee: £2.50';
+                updateTotals();
+            } else {
+                result.className = 'check-result error';
+                result.innerText = '❌ Sorry, this postcode is outside our 5-mile delivery radius';
+            }
+        }
+
+        function selectPaymentMethod(method, element) {
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function displayCardError(event) {
+            const cardError = document.getElementById('cardError');
+            if (event.error) {
+                cardError.textContent = event.error.message;
+            } else {
+                cardError.textContent = '';
+            }
+        }
+
+        async function processPayment() {
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+
+            if (!firstName || !lastName || !email || !phone) {
+                showError('Please fill in all customer details');
+                return;
+            }
+
+            if (orderMode === 'delivery') {
+                const postcode = document.getElementById('postcode').value;
+                const address = document.getElementById('address').value;
+                if (!postcode || !address) {
+                    showError('Please fill in your delivery address');
+                    return;
+                }
+            }
+
+            const payBtn = document.getElementById('payBtn');
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<span class="loading"></span> Processing...';
+
+            try {
+                // Create Stripe token (using test card)
+                const { token, error } = await stripe.createToken(cardElement);
+
+                if (error) {
+                    showError(error.message);
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = 'Pay <span id="payAmount">£0.00</span>';
+                    return;
+                }
+
+                // Simulate payment processing
+                const total = Object.values(cart).reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const orderId = Math.floor(Math.random() * 1000000);
+
+                // Save order
+                const order = {
+                    orderId,
+                    customer: {
+                        firstName,
+                        lastName,
+                        email,
+                        phone,
+                        address: orderMode === 'delivery' ? document.getElementById('address').value : 'Collection'
+                    },
+                    items: cart,
+                    mode: orderMode,
+                    total: total + (orderMode === 'delivery' ? 2.50 : 0) + (total * 0.02),
+                    timestamp: new Date().toISOString(),
+                    status: 'confirmed'
+                };
+
+                localStorage.setItem('lastOrder', JSON.stringify(order));
+
+                showSuccess(`✓ Order #${orderId} confirmed! Payment received. You'll receive a confirmation email shortly.`);
+
+                // Clear cart
+                localStorage.removeItem('dessert_cart');
+
+                // Redirect after 3 seconds
+                setTimeout(() => {
+                    window.location.href = 'order.html';
+                }, 3000);
+
+            } catch (err) {
+                showError('Payment processing failed: ' + err.message);
+                payBtn.disabled = false;
+                payBtn.innerHTML = 'Pay <span id="payAmount">£0.00</span>';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerText = '❌ ' + message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.innerText = message;
+            successDiv.style.display = 'block';
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

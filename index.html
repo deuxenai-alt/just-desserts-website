@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Just Desserts — Premium Dessert Parlour · Crayford, London</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09060399;
+  --ink:#0b0704;
+  --ink2:#161008;
+  --card:#1e1409;
+  --gold:#c9a245;
+  --gold2:#e8c86a;
+  --goldthin:rgba(201,162,69,.18);
+  --cream:#f4e8d2;
+  --muted:#947d5f;
+  --line:rgba(201,162,69,.2);
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Montserrat',system-ui,sans-serif;
+  --ease:cubic-bezier(.25,.46,.45,.94);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{text-decoration:none;color:inherit}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .7s,visibility .7s}
+#loader.gone{opacity:0;visibility:hidden}
+.ld-logo{font-family:var(--serif);font-size:36px;font-weight:700;color:var(--gold);letter-spacing:6px}
+.ld-bar{width:120px;height:1px;background:var(--line);position:relative;overflow:hidden}
+.ld-bar::after{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);animation:ldbar 1.2s ease forwards .2s}
+@keyframes ldbar{to{transform:translateX(0)}}
+
+/* VOUCHER POPUP */
+.pop-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:800;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.3s var(--ease);padding:16px}
+.pop-ov.show{opacity:1;visibility:visible}
+.pop-box{background:var(--ink2);border:1px solid var(--line);max-width:460px;width:100%;position:relative;transform:translateY(20px);transition:transform .35s var(--ease)}
+.pop-ov.show .pop-box{transform:translateY(0)}
+.pop-img{height:180px;position:relative;overflow:hidden}
+.pop-img img{object-position:center 60%}
+.pop-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,7,4,.3),rgba(11,7,4,.95))}
+.pop-img-txt{position:absolute;bottom:0;left:0;right:0;padding:20px 32px;text-align:center}
+.pop-pct{font-family:var(--serif);font-size:64px;font-weight:700;color:var(--gold);line-height:1}
+.pop-ptitle{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--cream)}
+.pop-body{padding:28px 32px 36px}
+.pop-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;line-height:1.6}
+.pop-field{margin-bottom:14px}
+.pop-field input{width:100%;padding:13px 16px;background:var(--card);border:1px solid var(--line);color:var(--cream);font-family:var(--sans);font-size:14px;outline:none;transition:border-color .2s}
+.pop-field input:focus{border-color:var(--gold)}
+.pop-field input::placeholder{color:var(--muted)}
+.pop-btn{width:100%;padding:15px;background:var(--gold);color:var(--ink);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:pointer;transition:background .2s}
+.pop-btn:hover{background:var(--gold2)}
+.pop-skip{display:block;text-align:center;font-size:12px;color:var(--muted);margin-top:14px;cursor:pointer;transition:color .2s}
+.pop-skip:hover{color:var(--cream)}
+.pop-x{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer;z-index:2;transition:color .2s}
+.pop-x:hover{color:#fff}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:400;height:72px;display:flex;align-items:center;padding:0 48px;justify-content:space-between;transition:background .4s,border .4s}
+#nav.stuck{background:rgba(11,7,4,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-logo{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.nav-logo em{font-weight:300;font-style:italic;color:var(--cream)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s var(--ease)}
+.btn-g{background:var(--gold);color:var(--ink);padding:12px 28px}
+.btn-g:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-o{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:11px 28px}
+.btn-o:hover{background:var(--gold);color:var(--ink);transform:translateY(-1px)}
+.btn-lg{padding:16px 44px;font-size:12px;letter-spacing:3px}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.ham span{width:26px;height:1.5px;background:var(--cream);display:block;transition:.3s}
+.mob-nav{position:fixed;top:72px;left:0;right:0;background:rgba(11,7,4,.99);border-bottom:1px solid var(--line);padding:24px 32px;z-index:399;display:none;flex-direction:column}
+.mob-nav.open{display:flex}
+.mob-a{padding:14px 0;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);transition:color .2s}
+.mob-a:hover,.mob-a.gold{color:var(--gold)}
+.mob-a:last-child{border-bottom:none;margin-top:8px}
+
+/* HERO */
+#hero{position:relative;height:100vh;min-height:680px;display:flex;align-items:center;justify-content:center;text-align:center}
+.hero-bg{position:absolute;inset:0}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,7,4,.4) 0%,rgba(11,7,4,.6) 45%,rgba(11,7,4,.97) 100%)}
+.hero-c{position:relative;z-index:2;padding:0 20px;max-width:900px}
+.hero-eyebrow{display:inline-block;font-size:10px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);padding:8px 22px;margin-bottom:24px}
+.hero-h1{font-family:var(--serif);font-size:clamp(56px,9vw,112px);font-weight:700;line-height:.92;color:#fff;margin-bottom:20px}
+.hero-h1 em{color:var(--gold);font-style:italic}
+.hero-p{font-size:15px;font-weight:300;color:rgba(244,232,210,.7);max-width:480px;margin:0 auto 36px;line-height:1.9}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hs-txt{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.hs-line{width:1px;height:48px;background:linear-gradient(var(--gold),transparent);animation:grow 2s ease infinite}
+@keyframes grow{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* TICKER */
+.ticker{background:var(--gold);padding:12px 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;animation:tick 28s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+.tick-item{padding:0 40px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink)}
+.tick-dot{opacity:.5;margin-right:40px}
+
+/* STATS */
+.stats{background:var(--ink2);border-bottom:1px solid var(--line)}
+.stats-g{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:28px 0;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat-n{font-family:var(--serif);font-size:48px;font-weight:700;color:var(--gold);line-height:1;display:block}
+.stat-l{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:6px;display:block}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* SECTION UTIL */
+section{padding:96px 0}
+.c{max-width:1200px;margin:0 auto;padding:0 40px}
+.sh{text-align:center;margin-bottom:60px}
+.sh-tag{font-size:10px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:16px}
+.sh-h{font-family:var(--serif);font-size:clamp(34px,5.5vw,62px);font-weight:700;line-height:1.05;color:#fff}
+.sh-h em{color:var(--gold);font-style:italic}
+.sh-rule{width:48px;height:1px;background:var(--gold);opacity:.5;margin:18px auto 0}
+.sh-p{font-size:14px;font-weight:300;color:var(--muted);max-width:520px;margin:16px auto 0;line-height:1.85}
+.fade{opacity:0;transform:translateY(28px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+.fade.in{opacity:1;transform:translateY(0)}
+
+/* STORY */
+#story{background:var(--ink);padding:0}
+.story-wrap{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.story-visual{height:600px;position:relative;overflow:hidden}
+.story-txt{padding:80px 72px;background:var(--ink2);display:flex;flex-direction:column;justify-content:center}
+.s-tag{font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:18px}
+.s-h{font-family:var(--serif);font-size:clamp(30px,4vw,50px);font-weight:700;color:#fff;line-height:1.1;margin-bottom:18px}
+.s-h em{color:var(--gold);font-style:italic}
+.s-rule{width:40px;height:1px;background:var(--gold);opacity:.4;margin-bottom:22px}
+.s-p{font-size:14px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:14px}
+.s-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip{padding:7px 16px;border:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+/* ORDER SECTION */
+#order{position:relative;overflow:hidden;padding:100px 0;text-align:center}
+.order-bg{position:absolute;inset:0}
+.order-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(11,7,4,.96) 0%,rgba(20,12,5,.92) 100%)}
+.order-inner{position:relative;z-index:2}
+.order-badge{display:inline-block;background:var(--goldthin);border:1px solid var(--line);padding:10px 28px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:28px}
+.order-h{font-family:var(--serif);font-size:clamp(38px,6vw,72px);font-weight:700;color:#fff;line-height:.95;margin-bottom:20px}
+.order-h em{color:var(--gold);font-style:italic}
+.order-p{font-size:14px;color:var(--muted);line-height:1.85;max-width:440px;margin:0 auto 40px}
+.order-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.divider-or{display:flex;align-items:center;gap:16px;max-width:260px;margin:32px auto}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.divider-or span{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--muted)}
+.phone-big{display:block;font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:700;color:var(--gold);margin-bottom:4px;transition:color .2s}
+.phone-big:hover{color:var(--gold2)}
+.phone-sub{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+/* MENU */
+#menu{background:var(--ink2)}
+.m-tabs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:48px}
+.m-tab{padding:10px 20px;background:transparent;border:1px solid var(--line);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all .2s}
+.m-tab.on,.m-tab:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.m-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.mc{background:var(--card);display:none;flex-direction:column;overflow:hidden;transition:transform .25s var(--ease)}
+.mc.on{display:flex}
+.mc:hover{transform:translateY(-3px);z-index:2}
+.mc-img{height:210px;position:relative;flex-shrink:0;overflow:hidden}
+.mc-img img{transition:transform .55s var(--ease)}
+.mc:hover .mc-img img{transform:scale(1.06)}
+.mc-badge{position:absolute;top:10px;left:10px;background:var(--gold);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 11px}
+.mc-new{background:#d64040;color:#fff}
+.mc-body{padding:22px;flex:1;display:flex;flex-direction:column}
+.mc-name{font-family:var(--serif);font-size:19px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1.2}
+.mc-desc{font-size:12px;font-weight:300;color:var(--muted);line-height:1.7;flex:1;margin-bottom:16px}
+.mc-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.mc-price{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--gold)}
+.mc-rating{font-size:11px;color:var(--muted);font-weight:500}
+.mc-add{width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);border:none;font-size:20px;font-weight:400;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1}
+.mc-add:hover{background:var(--gold2);transform:scale(1.12)}
+.m-more{text-align:center;margin-top:40px}
+.m-more p{font-size:13px;color:var(--muted);margin-bottom:16px}
+
+/* GALLERY */
+#gallery{background:var(--ink);padding-bottom:0}
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:260px 260px;gap:3px;margin-top:48px}
+.gi{position:relative;overflow:hidden;cursor:pointer}
+.gi:first-child{grid-column:span 2;grid-row:span 2}
+.gi:nth-child(2){grid-column:span 2}
+.gi img{transition:transform .65s var(--ease)}
+.gi:hover img{transform:scale(1.07)}
+.gi-cap{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(11,7,4,.92));display:flex;align-items:flex-end;padding:20px;opacity:0;transition:opacity .3s}
+.gi:hover .gi-cap{opacity:1}
+.gi-cap span{font-family:var(--serif);font-size:17px;font-weight:600;color:#fff}
+
+/* BOOKING / DINE-IN */
+#dinein{background:var(--ink2)}
+.di-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.di-img{height:540px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.di-img img{object-position:center 30%}
+.di-img-tag{position:absolute;bottom:24px;right:-1px;background:var(--gold);color:var(--ink);padding:14px 20px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;writing-mode:vertical-lr;text-orientation:mixed}
+.di-info .s-tag{margin-bottom:16px}
+.di-info .s-h{margin-bottom:16px}
+.di-info .s-rule{margin-bottom:22px}
+.di-info .s-p{margin-bottom:28px}
+.hours-box{border:1px solid var(--line);margin-bottom:32px;overflow:hidden}
+.hr{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--line);font-size:13px}
+.hr:last-child{border-bottom:none}
+.hr-day{font-weight:600;color:var(--cream)}
+.hr-t{color:var(--muted)}
+.hr.hi .hr-day,.hr.hi .hr-t{color:var(--gold)}
+.di-btns{display:flex;gap:12px;flex-wrap:wrap}
+.di-note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+
+/* REVIEWS */
+#reviews{background:var(--ink)}
+.rv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.rv{background:var(--ink2);padding:36px;border-bottom:2px solid transparent;transition:border-color .3s}
+.rv:hover{border-color:var(--gold)}
+.rv-stars{color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:16px}
+.rv-q{font-family:var(--serif);font-size:52px;font-weight:700;color:var(--gold);opacity:.2;line-height:.7;margin-bottom:10px}
+.rv-txt{font-family:var(--serif);font-size:17px;font-style:italic;font-weight:400;color:var(--cream);line-height:1.7;margin-bottom:24px}
+.rv-auth{display:flex;gap:12px;align-items:center;padding-top:18px;border-top:1px solid var(--line)}
+.rv-av{width:40px;height:40px;border-radius:50%;background:var(--goldthin);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold);flex-shrink:0}
+.rv-name{font-size:13px;font-weight:600;color:#fff}
+.rv-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* CONTACT */
+#contact{background:var(--ink2)}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.ct-h{font-family:var(--serif);font-size:clamp(30px,4vw,50px);font-weight:700;color:#fff;line-height:1.1;margin-bottom:36px}
+.ct-h em{color:var(--gold);font-style:italic}
+.ct-list{border:1px solid var(--line);overflow:hidden}
+.ct-row{display:flex;border-bottom:1px solid var(--line)}
+.ct-row:last-child{border-bottom:none}
+.ct-ico{width:56px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;padding:18px}
+.ct-body{padding:18px 22px}
+.ct-label{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.ct-val{font-size:14px;color:var(--cream);line-height:1.6}
+.ct-val a{color:var(--gold);transition:color .2s}
+.ct-val a:hover{color:var(--gold2)}
+.soc{display:flex;gap:10px;margin-top:32px}
+.soc-btn{width:42px;height:42px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.soc-btn:hover{border-color:var(--gold);background:var(--goldthin)}
+.map-ph{border:1px solid var(--line);height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.map-ico{font-size:44px;opacity:.5}
+.map-note{font-size:12px;color:var(--muted);text-align:center;max-width:200px;line-height:1.6}
+
+/* FOOTER */
+footer{background:var(--ink);border-top:1px solid var(--line);padding:60px 0 28px}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:60px;margin-bottom:44px}
+.ft-logo{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--gold);display:block;margin-bottom:14px}
+.ft-logo em{font-weight:400;font-style:italic;color:var(--cream)}
+.ft-p{font-size:13px;font-weight:300;color:var(--muted);line-height:1.85;max-width:280px;margin-bottom:22px}
+.ft-h{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.ft-ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ft-ul a{font-size:13px;font-weight:300;color:var(--muted);transition:color .2s}
+.ft-ul a:hover{color:var(--gold)}
+.ft-bot{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;align-items:center}
+.ft-bot p{font-size:11px;color:var(--muted)}
+
+/* CART */
+.cart-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;opacity:0;visibility:hidden;transition:.3s}
+.cart-ov.on{opacity:1;visibility:visible}
+.cart-dr{position:fixed;right:-500px;top:0;width:460px;height:100vh;background:var(--ink2);border-left:1px solid var(--line);z-index:501;display:flex;flex-direction:column;transition:right .35s var(--ease)}
+.cart-dr.on{right:0}
+.cart-hd{padding:24px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cart-hd-t{font-family:var(--serif);font-size:22px;font-weight:700;color:#fff}
+.cart-hd-x{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;transition:color .2s}
+.cart-hd-x:hover{color:#fff}
+.cart-bd{flex:1;overflow-y:auto;padding:20px 28px;display:flex;flex-direction:column;gap:14px}
+.cart-empty-st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);text-align:center}
+.cart-empty-st span{font-size:40px;opacity:.35}
+.cart-empty-st p{font-size:13px;line-height:1.7}
+.ci{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--card);border:1px solid var(--line)}
+.ci-img{width:60px;height:60px;flex-shrink:0;overflow:hidden}
+.ci-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;line-height:1.3}
+.ci-price{font-family:var(--serif);font-size:18px;color:var(--gold);font-weight:700}
+.ci-qty{display:flex;align-items:center;gap:10px;margin-top:8px}
+.qb{width:26px;height:26px;border:1px solid var(--line);background:none;color:var(--cream);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.qb:hover{border-color:var(--gold)}
+.qn{font-size:14px;font-weight:600;color:#fff;min-width:18px;text-align:center}
+.cart-ft{padding:20px 28px;border-top:1px solid var(--line)}
+.cart-tot-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cart-tot-l{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.cart-tot-v{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}
+.cart-cko{width:100%;padding:15px;background:var(--gold);color:var(--ink);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:pointer;transition:background .2s}
+.cart-cko:hover{background:var(--gold2)}
+.cart-fab{position:fixed;bottom:32px;right:32px;z-index:200;background:var(--gold);color:var(--ink);width:54px;height:54px;border-radius:50%;border:none;font-size:20px;cursor:pointer;box-shadow:0 8px 28px rgba(201,162,69,.38);transition:all .2s;display:flex;align-items:center;justify-content:center}
+.cart-fab:hover{transform:scale(1.08);background:var(--gold2)}
+.cart-cnt{position:absolute;top:-5px;right:-5px;background:#d04;color:#fff;font-size:10px;font-weight:700;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center}
+.cart-cnt.on{display:flex}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;right:32px;background:var(--gold);color:var(--ink);padding:11px 22px;font-size:12px;font-weight:700;letter-spacing:1px;z-index:600;transform:translateY(16px);opacity:0;transition:.3s;pointer-events:none}
+.toast.on{transform:translateY(0);opacity:1}
+
+/* SUCCESS MODAL */
+.suc-modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:700;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.3s;padding:16px}
+.suc-modal.on{opacity:1;visibility:visible}
+.suc-box{background:var(--ink2);border:1px solid var(--line);max-width:440px;width:100%;padding:52px 44px;text-align:center;transform:scale(.95);transition:transform .3s}
+.suc-modal.on .suc-box{transform:scale(1)}
+.suc-ico{font-size:52px;display:block;margin-bottom:18px}
+.suc-h{font-family:var(--serif);font-size:30px;font-weight:700;color:#fff;margin-bottom:10px}
+.suc-p{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:24px}
+.suc-btn{padding:13px 32px;background:var(--gold);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:pointer}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.m-grid{grid-template-columns:1fr 1fr}.ft-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  #nav{padding:0 20px;height:64px}.mob-nav{top:64px}
+  .nav-links,.btn-g.nav-order-btn{display:none}.ham{display:flex}
+  section{padding:72px 0}.c{padding:0 20px}
+  .story-wrap,.di-grid,.ct-grid{grid-template-columns:1fr}
+  .story-visual{height:280px}.di-img{height:280px}
+  .story-txt{padding:40px 28px}.di-info{padding:0}
+  .stats-g{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:none}.stat:nth-child(3){border-top:1px solid var(--line)}
+  .m-grid{grid-template-columns:1fr}
+  .gal-grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,200px)}
+  .gi:first-child,.gi:nth-child(2){grid-column:auto;grid-row:auto}
+  .rv-grid{grid-template-columns:1fr}
+  .ft-grid{grid-template-columns:1fr}
+  .cart-dr{width:100%;right:-100%}
+  .hero-btns,.order-btns{flex-direction:column;align-items:center}
+  .di-btns{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">Just Desserts</div>
+  <div class="ld-bar"></div>
+</div>
+
+<!-- VOUCHER POPUP -->
+<div class="pop-ov" id="vPop">
+  <div class="pop-box">
+    <button class="pop-x" onclick="closePop()">✕</button>
+    <div class="pop-img">
+      <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format&fit=crop" alt=""/>
+      <div class="pop-img-overlay"></div>
+      <div class="pop-img-txt">
+        <div class="pop-pct">10%</div>
+        <div class="pop-ptitle">Off Your First Order</div>
+      </div>
+    </div>
+    <div class="pop-body">
+      <p class="pop-sub">Enter your details and we'll send you an exclusive discount code for your first order at Just Desserts.</p>
+      <form onsubmit="claimV(event)">
+        <div class="pop-field"><input type="text" placeholder="Your Name" required/></div>
+        <div class="pop-field"><input type="email" placeholder="Email Address" required/></div>
+        <div class="pop-field"><input type="tel" placeholder="Phone Number (optional)"/></div>
+        <button type="submit" class="pop-btn">Send Me My Discount</button>
+      </form>
+      <span class="pop-skip" onclick="closePop()">No thanks, I'll pay full price</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Just <em>Desserts</em></a>
+  <ul class="nav-links">
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#dinein">Dine In</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="tel:+447700900123" class="btn btn-g nav-order-btn" style="text-decoration:none">Reserve a Table</a>
+  <div class="ham" id="ham" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a class="mob-a" href="#story" onclick="toggleMob()">Our Story</a>
+  <a class="mob-a" href="#menu" onclick="toggleMob()">Menu</a>
+  <a class="mob-a" href="#gallery" onclick="toggleMob()">Gallery</a>
+  <a class="mob-a" href="#dinein" onclick="toggleMob()">Dine In</a>
+  <a class="mob-a" href="#contact" onclick="toggleMob()">Contact</a>
+  <a class="mob-a gold" href="tel:+447700900123">Reserve a Table →</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1920&q=90&auto=format&fit=crop" alt="Just Desserts"/>
+  </div>
+  <div class="hero-ov"></div>
+  <div class="hero-c">
+    <div class="hero-eyebrow">Premium Dessert Parlour · Crayford, London</div>
+    <h1 class="hero-h1">Life is<br><em>Sweet.</em></h1>
+    <p class="hero-p">Signature waffles, cookie doughs, sundaes, milkshakes and more — all made fresh to order every single day.</p>
+    <div class="hero-btns">
+      <a href="tel:+447700900123" class="btn btn-g btn-lg">Reserve a Table</a>
+      <button class="btn btn-o btn-lg" onclick="openPop()">Get 10% Off</button>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="hs-txt">Scroll</div><div class="hs-line"></div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner">
+    <span class="tick-item">Kinder Bueno Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Dubai Kunaffa Cake <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Ferrero Rocher Sundae <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Lotus Biscoff Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Chocolate Brownie Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Milk Chocolate Strawberries <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Dubai Doughnuts <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Bubblegum Sundae <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Kinder Bueno Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Dubai Kunaffa Cake <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Ferrero Rocher Sundae <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Lotus Biscoff Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Chocolate Brownie Waffle <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Milk Chocolate Strawberries <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Dubai Doughnuts <span class="tick-dot">✦</span></span>
+    <span class="tick-item">Bubblegum Sundae <span class="tick-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-g">
+    <div class="stat"><span class="stat-n">50+</span><span class="stat-l">Menu Items</span></div>
+    <div class="stat"><span class="stat-n">4.9★</span><span class="stat-l">Average Rating</span></div>
+    <div class="stat"><span class="stat-n">15k+</span><span class="stat-l">Happy Customers</span></div>
+    <div class="stat"><span class="stat-n">100%</span><span class="stat-l">Fresh Daily</span></div>
+  </div>
+</div>
+
+<!-- STORY -->
+<section id="story" style="padding:0">
+  <div class="story-wrap fade">
+    <div class="story-visual">
+      <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900&q=85&auto=format&fit=crop" alt="Just Desserts interior"/>
+    </div>
+    <div class="story-txt">
+      <span class="s-tag">Our Story</span>
+      <h2 class="s-h">Born from a<br><em>Love of Dessert</em></h2>
+      <div class="s-rule"></div>
+      <p class="s-p">Just Desserts was built on one belief — that the dessert should be the whole experience. We obsess over every topping, every drizzle and every scoop so each visit feels genuinely indulgent.</p>
+      <p class="s-p">From our #1-rated Kinder Bueno Waffle to our trending Dubai Kunaffa creations, everything is freshly made to order using the finest ingredients. No shortcuts. No compromises.</p>
+      <div class="s-chips">
+        <span class="chip">Halal Certified</span>
+        <span class="chip">Fresh Daily</span>
+        <span class="chip">Vegan Options</span>
+        <span class="chip">Delivery Available</span>
+        <span class="chip">Dine In</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER / BOOKING CTA -->
+<section id="order">
+  <div class="order-bg">
+    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=1920&q=70&auto=format&fit=crop" alt=""/>
+  </div>
+  <div class="order-ov"></div>
+  <div class="c order-inner">
+    <div class="order-badge">Limited seats — the evening fills quickly</div>
+    <h2 class="order-h">Reserve Your<br><em>Table</em></h2>
+    <p class="order-p">Call ahead to secure your table at our Crayford parlour. Walk-ins always welcome, but we recommend booking to avoid disappointment.</p>
+    <a href="tel:+447700900123" class="phone-big">07700 900 123</a>
+    <div class="phone-sub">Call to reserve your table</div>
+    <div class="divider-or"><span>OR</span></div>
+    <div class="order-btns">
+      <button class="btn btn-o btn-lg" onclick="openPop()">Claim Your 10% Discount</button>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="c">
+    <div class="sh fade">
+      <span class="sh-tag">Our Menu</span>
+      <h2 class="sh-h">Fresh. Indulgent. <em>Unforgettable.</em></h2>
+      <div class="sh-rule"></div>
+      <p class="sh-p">All items made fresh to order. Open daily 3pm–11pm. Call to ask about today's specials.</p>
+    </div>
+    <div class="m-tabs">
+      <button class="m-tab on" data-c="all">Featured</button>
+      <button class="m-tab" data-c="cd">Cookie Dough</button>
+      <button class="m-tab" data-c="wf">Waffles</button>
+      <button class="m-tab" data-c="su">Sundaes</button>
+      <button class="m-tab" data-c="sh">Milkshakes</button>
+      <button class="m-tab" data-c="ca">Cakes</button>
+      <button class="m-tab" data-c="fr">Pot of Fruits</button>
+      <button class="m-tab" data-c="do">Doughnuts</button>
+      <button class="m-tab" data-c="dr">Drinks</button>
+    </div>
+    <div class="m-grid">
+
+      <!-- FEATURED -->
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80&auto=format&fit=crop" alt="Kinder Bueno White Waffle"/><span class="mc-badge">★ #1 Most Liked</span></div>
+        <div class="mc-body"><div class="mc-name">Kinder Bueno (White) Waffle</div><div class="mc-desc">Fresh waffle with Kinder Bueno White pieces, white chocolate & milk chocolate shavings, rich white chocolate sauce. Served with ice cream or whipped cream.</div><div class="mc-foot"><span class="mc-price">£10.45</span><button class="mc-add" onclick="addC('Kinder Bueno (White) Waffle',10.45,'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=600&q=80&auto=format&fit=crop" alt="Kinder Bueno Waffle"/><span class="mc-badge">★ #2 Most Liked</span></div>
+        <div class="mc-body"><div class="mc-name">Kinder Bueno Waffle</div><div class="mc-desc">Fresh waffle with Kinder Bueno pieces, chocolate & white chocolate sprinkles, rich white chocolate sauce. Served with ice cream or whipped cream.</div><div class="mc-foot"><span class="mc-price">£10.45</span><button class="mc-add" onclick="addC('Kinder Bueno Waffle',10.45,'https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc7a?w=600&q=80&auto=format&fit=crop" alt="Ferrero Rocher Waffle"/><span class="mc-badge">★ #3 Most Liked</span></div>
+        <div class="mc-body"><div class="mc-name">Ferrero Rocher Waffle</div><div class="mc-desc">Fresh waffle topped with hazelnuts, milk & white chocolate sauce, Ferrero Rocher pieces. Served with ice cream or whipped cream. 91% liked.</div><div class="mc-foot"><span class="mc-price">£10.95</span><button class="mc-add" onclick="addC('Ferrero Rocher Waffle',10.95,'https://images.unsplash.com/photo-1549931319-a545dcf3bc7a?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80&auto=format&fit=crop" alt="Luxury Dubai Waffle"/><span class="mc-badge mc-new">NEW</span></div>
+        <div class="mc-body"><div class="mc-name">Luxury Dubai Waffle</div><div class="mc-desc">Fresh waffle topped with real Dubai kunafa mix, Belgian milk chocolate sprinkles, luxury milk chocolate sauce and rich pistachio sauce. Served with ice cream or whipped cream.</div><div class="mc-foot"><span class="mc-price">£12.50</span><button class="mc-add" onclick="addC('Luxury Dubai Waffle',12.50,'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=600&q=80&auto=format&fit=crop" alt="Chocolate Brownie Waffle"/></div>
+        <div class="mc-body"><div class="mc-name">Chocolate Brownie Waffle</div><div class="mc-desc">Fresh waffle with crushed chocolate brownie, drizzled with rich chocolate sauce. Served with ice cream or whipped cream. 93% liked (120 reviews).</div><div class="mc-foot"><span class="mc-price">£9.95</span><button class="mc-add" onclick="addC('Chocolate Brownie Waffle',9.95,'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc on" data-c="all wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1484723091739-30990ca85bd4?w=600&q=80&auto=format&fit=crop" alt="Lotus Biscoff Waffle"/></div>
+        <div class="mc-body"><div class="mc-name">Lotus Biscoff Waffle</div><div class="mc-desc">Fresh waffle with crushed Biscoff biscuits, topped with luxury Biscoff sauce. Served with ice cream or whipped cream. 90% liked (99 reviews).</div><div class="mc-foot"><span class="mc-price">£9.95</span><button class="mc-add" onclick="addC('Lotus Biscoff Waffle',9.95,'https://images.unsplash.com/photo-1484723091739-30990ca85bd4?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- COOKIE DOUGH only -->
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80&auto=format&fit=crop" alt="Milk Chocolate Cookie Dough"/></div>
+        <div class="mc-body"><div class="mc-name">Milk Chocolate Cookie Dough</div><div class="mc-desc">Served with vanilla ice cream or whipped cream. 76% liked — 187 reviews.</div><div class="mc-foot"><span class="mc-price">£7.99</span><button class="mc-add" onclick="addC('Milk Choc Cookie Dough',7.99,'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=600&q=80&auto=format&fit=crop" alt="Kinder Bueno White Cookie Dough"/></div>
+        <div class="mc-body"><div class="mc-name">Kinder Bueno White Cookie Dough</div><div class="mc-desc">Warm gooey cookie dough topped with Kinder Bueno White pieces, white & milk chocolate drizzle and chocolate shavings.</div><div class="mc-foot"><span class="mc-price">£9.85</span><button class="mc-add" onclick="addC('Kinder Bueno White Cookie Dough',9.85,'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format&fit=crop" alt="Dubai Chocolate Cookie Dough"/><span class="mc-badge">Popular</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Chocolate Cookie Dough</div><div class="mc-desc">Warm cookie dough drizzled with luxury chocolate sauce, Belgian sprinkles and pistachio kunefee.</div><div class="mc-foot"><span class="mc-price">£10.25</span><button class="mc-add" onclick="addC('Dubai Chocolate Cookie Dough',10.25,'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80&auto=format&fit=crop" alt="Lotus Biscoff Cookie Dough"/></div>
+        <div class="mc-body"><div class="mc-name">Lotus Biscoff Cookie Dough</div><div class="mc-desc">Warm gooey cookie dough infused with the distinctive flavour of Lotus Biscoff. 88% liked (18 reviews).</div><div class="mc-foot"><span class="mc-price">£9.75</span><button class="mc-add" onclick="addC('Lotus Biscoff Cookie Dough',9.75,'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop" alt="Smarties Cookie Dough"/></div>
+        <div class="mc-body"><div class="mc-name">Smarties Cookie Dough</div><div class="mc-desc">Served with vanilla ice cream or whipped cream. 89% liked (49 reviews).</div><div class="mc-foot"><span class="mc-price">£9.65</span><button class="mc-add" onclick="addC('Smarties Cookie Dough',9.65,'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="cd">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80&auto=format&fit=crop" alt="Brownie Cookie Dough"/><span class="mc-badge">Popular</span></div>
+        <div class="mc-body"><div class="mc-name">Brownie Cookie Dough</div><div class="mc-desc">Warm gooey brownie cookie dough — a delightful treat for chocolate lovers.</div><div class="mc-foot"><span class="mc-price">£9.65</span><button class="mc-add" onclick="addC('Brownie Cookie Dough',9.65,'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- MORE WAFFLES -->
+      <div class="mc" data-c="wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80&auto=format&fit=crop" alt="Dubai Chocolate Waffle"/><span class="mc-badge">Popular</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Chocolate Waffle</div><div class="mc-desc">Fresh waffle topped with pistachio butter, kunefe, milk chocolate sprinkles and rich milk chocolate sauce.</div><div class="mc-foot"><span class="mc-price">£11.50</span><button class="mc-add" onclick="addC('Dubai Chocolate Waffle',11.50,'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80&auto=format&fit=crop" alt="Create Your Own Waffle"/></div>
+        <div class="mc-body"><div class="mc-name">Create Your Own Waffle</div><div class="mc-desc">Build your own waffle with your choice of toppings and sauces. The classic base for your perfect creation.</div><div class="mc-foot"><span class="mc-price">£6.75</span><button class="mc-add" onclick="addC('Create Your Own Waffle',6.75,'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="wf">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=600&q=80&auto=format&fit=crop" alt="Galaxy Caramel Waffle"/></div>
+        <div class="mc-body"><div class="mc-name">Galaxy Caramel Waffle</div><div class="mc-desc">Fresh waffle with Galaxy Caramel pieces, chocolate sprinkles and rich caramel sauce. 94% liked (19 reviews).</div><div class="mc-foot"><span class="mc-price">£9.95</span><button class="mc-add" onclick="addC('Galaxy Caramel Waffle',9.95,'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- SUNDAES -->
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80&auto=format&fit=crop" alt="Ferrero Rocher Sundae"/></div>
+        <div class="mc-body"><div class="mc-name">Ferrero Rocher Sundae</div><div class="mc-desc">Ferrero Rocher ice cream with vanilla ice cream, milk chocolate flakes, Ferrero Rocher pieces and luxury milk chocolate syrup. 91% liked (46 reviews).</div><div class="mc-foot"><span class="mc-price">£9.75</span><button class="mc-add" onclick="addC('Ferrero Rocher Sundae',9.75,'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80&auto=format&fit=crop" alt="Bubblegum Sundae"/></div>
+        <div class="mc-body"><div class="mc-name">Bubblegum Sundae</div><div class="mc-desc">Bubblegum and strawberry ice cream, vanilla ice cream, strawberry and bubblegum syrups, sprinkled with hundreds and thousands. 86% liked.</div><div class="mc-foot"><span class="mc-price">£9.65</span><button class="mc-add" onclick="addC('Bubblegum Sundae',9.65,'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1582716401301-b2407dc7563d?w=600&q=80&auto=format&fit=crop" alt="Oreo Cookie Sundae"/></div>
+        <div class="mc-body"><div class="mc-name">Oreo Cookie Sundae</div><div class="mc-desc">Oreo cookies with cookies-and-cream ice cream, luxury chocolate syrup, crushed Oreo cookie and vanilla ice cream. 80% liked.</div><div class="mc-foot"><span class="mc-price">£9.55</span><button class="mc-add" onclick="addC('Oreo Cookie Sundae',9.55,'https://images.unsplash.com/photo-1582716401301-b2407dc7563d?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80&auto=format&fit=crop" alt="Very Cherry Delight"/></div>
+        <div class="mc-body"><div class="mc-name">Very Cherry Delight</div><div class="mc-desc">Scoops of cherry ice cream, vanilla ice cream, whipped cream and mouth-watering cherry syrup. 100% liked (33 reviews).</div><div class="mc-foot"><span class="mc-price">£9.55</span><button class="mc-add" onclick="addC('Very Cherry Delight',9.55,'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1594136978761-09d7a35d3c80?w=600&q=80&auto=format&fit=crop" alt="Dubai Kunafa Sundae"/><span class="mc-badge mc-new">NEW</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Kunafa Sundae</div><div class="mc-desc">Luxury pistachio gelato with Dubai kunafa, topped with rich chocolate sauce.</div><div class="mc-foot"><span class="mc-price">£11.95</span><button class="mc-add" onclick="addC('Dubai Kunafa Sundae',11.95,'https://images.unsplash.com/photo-1594136978761-09d7a35d3c80?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="su">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1519676867240-f03562e64548?w=600&q=80&auto=format&fit=crop" alt="Mango Crave"/></div>
+        <div class="mc-body"><div class="mc-name">Mango Crave</div><div class="mc-desc">Scoops of real Alphonso mango ice cream, vanilla ice cream, fruit pieces and special mango syrup. 84% liked.</div><div class="mc-foot"><span class="mc-price">£9.55</span><button class="mc-add" onclick="addC('Mango Crave',9.55,'https://images.unsplash.com/photo-1519676867240-f03562e64548?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- MILKSHAKES -->
+      <div class="mc" data-c="sh">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80&auto=format&fit=crop" alt="Chocolate Bar Milkshakes"/><span class="mc-badge">82% · 264 Reviews</span></div>
+        <div class="mc-body"><div class="mc-name">Chocolate Bar Milkshakes</div><div class="mc-desc">Rich and creamy thick milkshake with a decadent chocolate bar flavour of your choice.</div><div class="mc-foot"><span class="mc-price">£6.25</span><button class="mc-add" onclick="addC('Chocolate Bar Milkshake',6.25,'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="sh">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80&auto=format&fit=crop" alt="Create Your Own Milkshake"/></div>
+        <div class="mc-body"><div class="mc-name">Create Your Own Milkshake</div><div class="mc-desc">Build your own thick milkshake with your choice of flavours and toppings. 74% liked (127 reviews).</div><div class="mc-foot"><span class="mc-price">£4.99</span><button class="mc-add" onclick="addC('Create Your Own Milkshake',4.99,'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- CAKES -->
+      <div class="mc" data-c="ca">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=600&q=80&auto=format&fit=crop" alt="Lotus Biscoff Cheesecake"/></div>
+        <div class="mc-body"><div class="mc-name">Lotus Biscoff Cheesecake</div><div class="mc-desc">Creamy cheesecake with the unique taste of Lotus Biscoff. 92% liked (25 reviews).</div><div class="mc-foot"><span class="mc-price">£6.65</span><button class="mc-add" onclick="addC('Lotus Biscoff Cheesecake',6.65,'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="ca">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80&auto=format&fit=crop" alt="Dubai Kunaffa Cake"/><span class="mc-badge">100% Liked</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Kunaffa Cake</div><div class="mc-desc">Served with real Dubai mix, luxury milk chocolate sauce, pistachio sauce and Belgian chocolate shavings.</div><div class="mc-foot"><span class="mc-price">£7.75</span><button class="mc-add" onclick="addC('Dubai Kunaffa Cake',7.75,'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="ca">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format&fit=crop" alt="Luxury Chocolate Fudge Cake"/></div>
+        <div class="mc-body"><div class="mc-name">Luxury Chocolate Fudge Cake</div><div class="mc-desc">Rich, velvety chocolate cake smothered in decadent fudge. 86% liked (69 reviews).</div><div class="mc-foot"><span class="mc-price">£5.95</span><button class="mc-add" onclick="addC('Luxury Choc Fudge Cake',5.95,'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- POT OF FRUITS -->
+      <div class="mc" data-c="fr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop" alt="Milk Chocolate Strawberries"/></div>
+        <div class="mc-body"><div class="mc-name">Milk Chocolate Strawberries</div><div class="mc-desc">Fresh strawberries enveloped in smooth, creamy milk chocolate for a delightful treat.</div><div class="mc-foot"><span class="mc-price">£6.99</span><button class="mc-add" onclick="addC('Milk Chocolate Strawberries',6.99,'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="fr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=600&q=80&auto=format&fit=crop" alt="Dubai Kunaffa Strawberries"/><span class="mc-badge">70% Liked</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Kunaffa Strawberries</div><div class="mc-desc">Pot of strawberries served with Dubai Pistachio Kunaffa, luxury milk chocolate sauce and pistachio sauce.</div><div class="mc-foot"><span class="mc-price">£10.00</span><button class="mc-add" onclick="addC('Dubai Kunaffa Strawberries',10.00,'https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="fr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80&auto=format&fit=crop" alt="Nutella Strawberry"/></div>
+        <div class="mc-body"><div class="mc-name">Nutella Strawberry</div><div class="mc-desc">Rich Nutella paired with sweet fresh strawberries for an indulgent treat.</div><div class="mc-foot"><span class="mc-price">£7.25</span><button class="mc-add" onclick="addC('Nutella Strawberry',7.25,'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- DOUGHNUTS -->
+      <div class="mc" data-c="do">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format&fit=crop" alt="Dubai Doughnuts"/><span class="mc-badge mc-new">NEW</span></div>
+        <div class="mc-body"><div class="mc-name">Dubai Doughnuts</div><div class="mc-desc">4 doughnuts topped with Dubai kunaffa mix, luxury milk chocolate sauce and milk chocolate shavings. Served with ice cream or whipped cream.</div><div class="mc-foot"><span class="mc-price">£9.99</span><button class="mc-add" onclick="addC('Dubai Doughnuts',9.99,'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <!-- DRINKS -->
+      <div class="mc" data-c="dr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1542990253-a781e5586e84?w=600&q=80&auto=format&fit=crop" alt="Coke"/></div>
+        <div class="mc-body"><div class="mc-name">Coke / Fanta / Diet Coke</div><div class="mc-desc">Chilled canned soft drinks. Also available: Dr Pepper, 7UP, Rio, Ribena, Fanta Orange Zero Sugar.</div><div class="mc-foot"><span class="mc-price">£1.49</span><button class="mc-add" onclick="addC('Soft Drink',1.49,'https://images.unsplash.com/photo-1542990253-a781e5586e84?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="dr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1558857563-b371033873b8?w=600&q=80&auto=format&fit=crop" alt="American Drinks"/></div>
+        <div class="mc-body"><div class="mc-name">American Drinks</div><div class="mc-desc">Fanta Strawberry, Fanta Grape, Fanta Berry or Mogu Mogu Mango 320ml. Import cans from the USA.</div><div class="mc-foot"><span class="mc-price">from £2.00</span><button class="mc-add" onclick="addC('American Drink',2.15,'https://images.unsplash.com/photo-1558857563-b371033873b8?w=120&q=80')">+</button></div></div>
+      </div>
+
+      <div class="mc" data-c="dr">
+        <div class="mc-img"><img src="https://images.unsplash.com/photo-1524593166156-312f362cada0?w=600&q=80&auto=format&fit=crop" alt="Cherry Slush"/></div>
+        <div class="mc-body"><div class="mc-name">Cherry Slush</div><div class="mc-desc">Fruity and refreshing slush with a sweet cherry flavour. Perfect alongside your dessert.</div><div class="mc-foot"><span class="mc-price">£3.99</span><button class="mc-add" onclick="addC('Cherry Slush',3.99,'https://images.unsplash.com/photo-1524593166156-312f362cada0?w=120&q=80')">+</button></div></div>
+      </div>
+
+    </div>
+    <div class="m-more">
+      <p>Showing our most popular items. Visit us in Crayford or call to ask about today's specials.</p>
+      <a href="tel:+447700900123" class="btn btn-o">Call to Reserve · 07700 900 123</a>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-bottom:0">
+  <div class="c">
+    <div class="sh fade">
+      <span class="sh-tag">Gallery</span>
+      <h2 class="sh-h">Made to Be <em>Admired</em></h2>
+      <div class="sh-rule"></div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:40px auto 0;padding:0 40px">
+    <div class="gal-grid">
+      <div class="gi"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=900&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Signature Creations</span></div></div>
+      <div class="gi"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=700&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Belgian Waffles</span></div></div>
+      <div class="gi"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Artisan Sundaes</span></div></div>
+      <div class="gi"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Cookie Dough</span></div></div>
+      <div class="gi"><img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=700&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Thick Milkshakes</span></div></div>
+      <div class="gi"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&q=85&auto=format&fit=crop" alt=""/><div class="gi-cap"><span>Luxury Cakes</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DINE IN / BOOKING -->
+<section id="dinein">
+  <div class="c">
+    <div class="di-grid">
+      <div class="di-img fade">
+        <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900&q=85&auto=format&fit=crop" alt="Dine In at Just Desserts"/>
+        <div class="di-img-tag">Reserve Your Table</div>
+      </div>
+      <div class="di-info">
+        <span class="s-tag">Dine In</span>
+        <h2 class="s-h">Visit Us in<br><em>Crayford</em></h2>
+        <div class="s-rule"></div>
+        <p class="s-p">Experience Just Desserts in person. Our warm, beautifully designed parlour is the perfect setting for dates, birthdays and any occasion that deserves something sweet. Walk-ins always welcome — book to guarantee your table.</p>
+        <div class="hours-box">
+          <div class="hr"><span class="hr-day">Monday – Thursday</span><span class="hr-t">3:00 PM – 11:00 PM</span></div>
+          <div class="hr hi"><span class="hr-day">Friday – Saturday</span><span class="hr-t">3:00 PM – 11:00 PM</span></div>
+          <div class="hr"><span class="hr-day">Sunday</span><span class="hr-t">3:00 PM – 11:00 PM</span></div>
+        </div>
+        <div class="di-btns">
+          <a href="tel:+447700900123" class="btn btn-g btn-lg">Call to Reserve</a>
+          <button class="btn btn-o btn-lg" onclick="openPop()">Get 10% Off</button>
+        </div>
+        <p class="di-note">Reservations by phone: <a href="tel:+447700900123" style="color:var(--gold)">07700 900 123</a> · Walk-ins always welcome · Allergen info available on request · FHRS Rating 5</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="c">
+    <div class="sh fade"><span class="sh-tag">Reviews</span><h2 class="sh-h">What Our Guests <em>Say</em></h2><div class="sh-rule"></div></div>
+    <div class="rv-grid">
+      <div class="rv fade"><div class="rv-stars">★★★★★</div><div class="rv-q">"</div><div class="rv-txt">The Kinder Bueno Waffle is absolutely next level. The white chocolate sauce, the ice cream on top — it's genuinely the best dessert I've ever had. Been back three times this month!</div><div class="rv-auth"><div class="rv-av">S</div><div><div class="rv-name">Sarah M.</div><div class="rv-sub">Google Review · 2 weeks ago</div></div></div></div>
+      <div class="rv fade"><div class="rv-stars">★★★★★</div><div class="rv-q">"</div><div class="rv-txt">The Dubai Kunaffa Cake blew my mind. That pistachio sauce and the kunafa mix together is something else. This place is doing things nobody else in London is doing. Will be back every week.</div><div class="rv-auth"><div class="rv-av">J</div><div><div class="rv-name">James T.</div><div class="rv-sub">Google Review · 1 month ago</div></div></div></div>
+      <div class="rv fade"><div class="rv-stars">★★★★★</div><div class="rv-q">"</div><div class="rv-txt">Ordered the Ferrero Rocher Sundae and the Chocolate Brownie Waffle. Both were incredible. The ice cream was proper gelato quality. The whole experience felt premium. Highly recommend!</div><div class="rv-auth"><div class="rv-av">P</div><div><div class="rv-name">Priya K.</div><div class="rv-sub">Google Review · 3 weeks ago</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="c">
+    <div class="ct-grid">
+      <div>
+        <h2 class="ct-h">Come <em>Find</em> Us</h2>
+        <div class="ct-list">
+          <div class="ct-row"><div class="ct-ico">📍</div><div class="ct-body"><div class="ct-label">Address</div><div class="ct-val">Just Desserts, Crayford, London<br><span style="color:var(--muted);font-size:12px">Update with your exact address</span></div></div></div>
+          <div class="ct-row"><div class="ct-ico">📞</div><div class="ct-body"><div class="ct-label">Phone</div><div class="ct-val"><a href="tel:+447700900123">07700 900 123</a></div></div></div>
+          <div class="ct-row"><div class="ct-ico">🕐</div><div class="ct-body"><div class="ct-label">Opening Hours</div><div class="ct-val">Daily: 3:00 PM – 11:00 PM</div></div></div>
+          <div class="ct-row"><div class="ct-ico">🛵</div><div class="ct-body"><div class="ct-label">Reservations</div><div class="ct-val">Call ahead — the evening fills quickly</div></div></div>
+          <div class="ct-row"><div class="ct-ico">⭐</div><div class="ct-body"><div class="ct-label">Hygiene Rating</div><div class="ct-val">FHRS Rating 5 — Excellent</div></div></div>
+        </div>
+        <div class="soc"><a href="#" class="soc-btn">📸</a><a href="#" class="soc-btn">👍</a><a href="#" class="soc-btn">🎵</a></div>
+      </div>
+      <div class="map-ph">
+        <!-- Paste your Google Maps <iframe> here -->
+        <div class="map-ico">📍</div>
+        <div class="map-note">Paste your Google Maps embed code here to show your location</div>
+        <a href="https://maps.google.com/?q=Crayford+London" target="_blank" class="btn btn-g" style="margin-top:8px">Get Directions</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="c">
+    <div class="ft-grid">
+      <div>
+        <span class="ft-logo">Just <em>Desserts</em></span>
+        <p class="ft-p">Premium desserts crafted fresh daily in Crayford, London. Waffles, cookie doughs, sundaes, milkshakes and more — made with love and the finest ingredients.</p>
+        <div class="soc"><a href="#" class="soc-btn">📸</a><a href="#" class="soc-btn">👍</a><a href="#" class="soc-btn">🎵</a></div>
+      </div>
+      <div>
+        <div class="ft-h">Menu</div>
+        <ul class="ft-ul">
+          <li><a href="#menu" onclick="setTab('cd')">Cookie Dough</a></li>
+          <li><a href="#menu" onclick="setTab('wf')">American Waffles</a></li>
+          <li><a href="#menu" onclick="setTab('su')">Sundaes</a></li>
+          <li><a href="#menu" onclick="setTab('sh')">Milkshakes</a></li>
+          <li><a href="#menu" onclick="setTab('ca')">Cakes</a></li>
+          <li><a href="#menu" onclick="setTab('fr')">Pot of Fruits</a></li>
+          <li><a href="#menu" onclick="setTab('do')">Doughnuts</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-h">Quick Links</div>
+        <ul class="ft-ul">
+          <li><a href="#story">Our Story</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#dinein">Dine In &amp; Hours</a></li>
+          <li><a href="#contact">Find Us</a></li>
+          <li><a href="tel:+447700900123">Reserve a Table</a></li>
+          <li><a href="#" onclick="openPop();return false">Get 10% Discount</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <p>© 2024 Just Desserts · Crayford, London · All rights reserved</p>
+      <p style="color:var(--gold)">FHRS Rating 5 · Halal Certified</p>
+    </div>
+  </div>
+</footer>
+
+<!-- CART FAB -->
+<button class="cart-fab" onclick="openCart()">🛒<span class="cart-cnt" id="cCnt">0</span></button>
+
+<!-- CART -->
+<div class="cart-ov" id="cartOv" onclick="closeCart()"></div>
+<div class="cart-dr" id="cartDr">
+  <div class="cart-hd"><span class="cart-hd-t">Your Order</span><button class="cart-hd-x" onclick="closeCart()">✕</button></div>
+  <div class="cart-bd" id="cartBd"><div class="cart-empty-st"><span>🍽️</span><p>Your cart is empty.<br>Add something delicious!</p></div></div>
+  <div class="cart-ft">
+    <div class="cart-tot-row"><span class="cart-tot-l">Total</span><span class="cart-tot-v" id="cartTot">£0.00</span></div>
+    <button class="cart-cko" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SUCCESS MODAL -->
+<div class="suc-modal" id="sucModal">
+  <div class="suc-box">
+    <span class="suc-ico">🎉</span>
+    <h3 class="suc-h">Order Received!</h3>
+    <p class="suc-p">Thank you! Your order is being prepared fresh right now. Estimated time: 15–20 minutes. We'll see you soon!</p>
+    <button class="suc-btn" onclick="closeSuc()">Perfect, Thank You!</button>
+  </div>
+</div>
+
+<!-- VOUCHER SUCCESS -->
+<div class="suc-modal" id="vSuc">
+  <div class="suc-box">
+    <span class="suc-ico">🎁</span>
+    <h3 class="suc-h">Your Code is Ready!</h3>
+    <p class="suc-p">Use code <strong style="color:var(--gold);font-size:22px;font-family:var(--serif)">FIRSTBITE</strong> for 10% off when you visit. Mention it when you call to reserve or on arrival.</p>
+    <a href="tel:+447700900123" class="suc-btn" onclick="document.getElementById('vSuc').classList.remove('on')">Call to Reserve Now</a>
+  </div>
+</div>
+
+<script>
+// LOADER
+window.addEventListener('load',()=>setTimeout(()=>{
+  document.getElementById('loader').classList.add('gone');
+  setTimeout(()=>document.getElementById('vPop').classList.add('show'),5000);
+},900));
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('stuck',scrollY>50));
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open')}
+
+// POPUP
+function openPop(){document.getElementById('vPop').classList.add('show')}
+function closePop(){document.getElementById('vPop').classList.remove('show')}
+function claimV(e){e.preventDefault();closePop();document.getElementById('vSuc').classList.add('on')}
+
+// MENU TABS
+document.querySelectorAll('.m-tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.m-tab').forEach(b=>b.classList.remove('on'));
+    t.classList.add('on');
+    const cat=t.dataset.c;
+    document.querySelectorAll('.mc').forEach(c=>{
+      if(cat==='all'){c.classList.toggle('on',c.dataset.c.includes('all'))}
+      else{c.classList.toggle('on',c.dataset.c.includes(cat))}
+    });
+  });
+});
+function setTab(cat){
+  document.querySelectorAll('.m-tab').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+  document.querySelectorAll('.mc').forEach(c=>c.classList.toggle('on',c.dataset.c.includes(cat)));
+}
+
+// CART
+let cart=[];
+function addC(name,price,img){
+  const ex=cart.find(i=>i.name===name);
+  ex?ex.qty++:cart.push({name,price,img,qty:1});
+  renderCart();showToast('Added — '+name.split(' ').slice(0,3).join(' '));
+}
+function changeQ(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart()}
+function renderCart(){
+  const cnt=cart.reduce((s,i)=>s+i.qty,0);
+  const tot=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const el=document.getElementById('cCnt');
+  el.textContent=cnt;el.classList.toggle('on',cnt>0);
+  document.getElementById('cartTot').textContent='£'+tot.toFixed(2);
+  const bd=document.getElementById('cartBd');
+  if(!cart.length){bd.innerHTML='<div class="cart-empty-st"><span>🍽️</span><p>Your cart is empty.<br>Add something delicious!</p></div>';return}
+  bd.innerHTML=cart.map((it,i)=>`<div class="ci"><div class="ci-img"><img src="${it.img}" alt="${it.name}"/></div><div style="flex:1"><div class="ci-name">${it.name}</div><div class="ci-price">£${(it.price*it.qty).toFixed(2)}</div><div class="ci-qty"><button class="qb" onclick="changeQ(${i},-1)">−</button><span class="qn">${it.qty}</span><button class="qb" onclick="changeQ(${i},1)">+</button></div></div></div>`).join('');
+}
+function openCart(){document.getElementById('cartDr').classList.add('on');document.getElementById('cartOv').classList.add('on');document.body.style.overflow='hidden'}
+function closeCart(){document.getElementById('cartDr').classList.remove('on');document.getElementById('cartOv').classList.remove('on');document.body.style.overflow=''}
+function checkout(){if(!cart.length){showToast('Add something first!');return}closeCart();document.getElementById('sucModal').classList.add('on');cart=[];renderCart()}
+function closeSuc(){document.getElementById('sucModal').classList.remove('on')}
+
+// TOAST
+let tt;function showToast(m){clearTimeout(tt);const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// SCROLL FADE
+const io=new IntersectionObserver(e=>e.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.1});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+
+// ESC
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closePop();document.querySelectorAll('.suc-modal.on').forEach(m=>m.classList.remove('on'));document.body.style.overflow=''}});
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - Just Desserts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .report-card:hover {
+            border-color: #ff6b35;
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .report-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .report-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .report-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .report-action {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .report-action:hover {
+            background: #e55a24;
+        }
+
+        .analytics-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-range label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .date-range input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #e55a24;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: #f9f9f9;
+            border-bottom: 2px solid #ff6b35;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .chart-container {
+            height: 300px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #ff6b35;
+            border: 2px solid #ff6b35;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #fff3e0;
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Back to Home</a>
+
+        <div class="header">
+            <h1>📊 Reports & Analytics</h1>
+            <p>View sales data, order summaries, and daily reports</p>
+        </div>
+
+        <!-- Quick Report Cards -->
+        <div class="reports-grid">
+            <div class="report-card" onclick="window.location.href='admin-dashboard.html'">
+                <div class="report-icon">📋</div>
+                <div class="report-title">Orders Dashboard</div>
+                <div class="report-description">View all orders, customer details, and order status in real-time</div>
+                <button class="report-action">View Dashboard →</button>
+            </div>
+
+            <div class="report-card" onclick="generateDailyReport()">
+                <div class="report-icon">📅</div>
+                <div class="report-title">Daily Report</div>
+                <div class="report-description">End-of-day summary with revenue, order count, and metrics</div>
+                <button class="report-action">Generate Report →</button>
+            </div>
+
+            <div class="report-card" onclick="generateWeeklyReport()">
+                <div class="report-icon">📈</div>
+                <div class="report-title">Weekly Report</div>
+                <div class="report-description">7-day summary with trends and performance analytics</div>
+                <button class="report-action">Generate Report →</button>
+            </div>
+
+            <div class="report-card" onclick="exportData()">
+                <div class="report-icon">📥</div>
+                <div class="report-title">Export Data</div>
+                <div class="report-description">Download order data in CSV format for analysis</div>
+                <button class="report-action">Export →</button>
+            </div>
+
+            <div class="report-card" onclick="showCustomerAnalytics()">
+                <div class="report-icon">👥</div>
+                <div class="report-title">Customer Analytics</div>
+                <div class="report-description">Track customer orders, spending patterns, and preferences</div>
+                <button class="report-action">View Analytics →</button>
+            </div>
+
+            <div class="report-card" onclick="showProductAnalytics()">
+                <div class="report-icon">🍰</div>
+                <div class="report-title">Product Analytics</div>
+                <div class="report-description">Best-selling items, customization trends, and inventory insights</div>
+                <button class="report-action">View Analytics →</button>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="analytics-section">
+            <h2 class="section-title">📊 Today's Metrics</h2>
+
+            <div class="metrics-grid" id="metricsGrid">
+                <div class="metric">
+                    <div class="metric-label">Total Orders</div>
+                    <div class="metric-value" id="todayOrders">0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Revenue</div>
+                    <div class="metric-value" id="todayRevenue">£0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Avg Order</div>
+                    <div class="metric-value" id="todayAvg">£0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Deliveries</div>
+                    <div class="metric-value" id="todayDeliveries">0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Collections</div>
+                    <div class="metric-value" id="todayCollections">0</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Avg Items/Order</div>
+                    <div class="metric-value" id="todayAvgItems">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders Summary -->
+        <div class="analytics-section">
+            <h2 class="section-title">🕐 Recent Orders</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Mode</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentOrdersBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #999;">No orders yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function loadMetrics() {
+            const allOrders = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('order_') || key === 'lastOrder') {
+                    try {
+                        allOrders.push(JSON.parse(localStorage.getItem(key)));
+                    } catch (e) {}
+                }
+            }
+
+            const today = new Date().toLocaleDateString();
+            const todayOrders = allOrders.filter(o => new Date(o.timestamp).toLocaleDateString() === today);
+
+            const totalRevenue = todayOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+            const deliveries = todayOrders.filter(o => o.mode === 'delivery').length;
+            const collections = todayOrders.filter(o => o.mode === 'collection').length;
+            const avgItems = todayOrders.length > 0 ?
+                todayOrders.reduce((sum, o) => sum + Object.keys(o.items || {}).length, 0) / todayOrders.length : 0;
+
+            document.getElementById('todayOrders').innerText = todayOrders.length;
+            document.getElementById('todayRevenue').innerText = '£' + totalRevenue.toFixed(2);
+            document.getElementById('todayAvg').innerText = todayOrders.length > 0 ?
+                '£' + (totalRevenue / todayOrders.length).toFixed(2) : '£0';
+            document.getElementById('todayDeliveries').innerText = deliveries;
+            document.getElementById('todayCollections').innerText = collections;
+            document.getElementById('todayAvgItems').innerText = avgItems.toFixed(1);
+
+            // Load recent orders
+            const tbody = document.getElementById('recentOrdersBody');
+            if (todayOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">No orders yet</td></tr>';
+            } else {
+                tbody.innerHTML = todayOrders.slice(0, 10).map(o => `
+                    <tr>
+                        <td>#${o.orderId}</td>
+                        <td>${o.customer?.firstName} ${o.customer?.lastName}</td>
+                        <td>${o.mode === 'delivery' ? '🚚 Delivery' : '🛍️ Collection'}</td>
+                        <td>${Object.keys(o.items || {}).length}</td>
+                        <td style="color: #ff6b35; font-weight: bold;">£${(o.total || 0).toFixed(2)}</td>
+                        <td>${new Date(o.timestamp).toLocaleTimeString()}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function generateDailyReport() {
+            alert('📊 End-of-Day Report generated!\n\nOpen the Orders Dashboard to view detailed reports.');
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        function generateWeeklyReport() {
+            alert('📈 Weekly Report:\n\nThis feature will show a 7-day summary with trends.\n\nComing soon!');
+        }
+
+        function exportData() {
+            const allOrders = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('order_') || key === 'lastOrder') {
+                    try {
+                        allOrders.push(JSON.parse(localStorage.getItem(key)));
+                    } catch (e) {}
+                }
+            }
+
+            let csv = 'Order ID,Customer Name,Email,Phone,Mode,Items,Total,Date,Time\n';
+            allOrders.forEach(o => {
+                const date = new Date(o.timestamp);
+                csv += `#${o.orderId},"${o.customer?.firstName} ${o.customer?.lastName}","${o.customer?.email}","${o.customer?.phone}","${o.mode}",${Object.keys(o.items || {}).length},"£${(o.total || 0).toFixed(2)}","${date.toLocaleDateString()}","${date.toLocaleTimeString()}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `just-desserts-orders-export-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function showCustomerAnalytics() {
+            alert('👥 Customer Analytics:\n\nView customer spending patterns, repeat orders, and preferences.\n\nComing soon!');
+        }
+
+        function showProductAnalytics() {
+            alert('🍰 Product Analytics:\n\nTrack best-selling items and customization trends.\n\nComing soon!');
+        }
+
+        loadMetrics();
+        setInterval(loadMetrics, 10000);
+    </script>
+</body>
+</html>
